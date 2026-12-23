@@ -58,6 +58,33 @@ from_string_test() ->
   ?assertMatch({error, _}, typerefl:from_string(union(integer(), integer()), "foo")),
   ok.
 
+range_from_string_test() ->
+  [begin
+     ?assertEqual({ok, 100}, typerefl:from_string(Type, "100")),
+     ?assertEqual({ok, 100}, typerefl:from_string(Type, " 100")),
+     ?assertEqual({ok, 100}, typerefl:from_string(Type, "100 ")),
+     ?assertEqual({ok, 5}, typerefl:from_string(Type, "+5")),
+     ?assertEqual({ok, -5}, typerefl:from_string(Type, "-5")),
+     ?assertMatch({error, _}, typerefl:from_string(Type, "")),
+     ?assertMatch({error, _}, typerefl:from_string(Type, "abc")),
+     ?assertMatch({error, _}, typerefl:from_string(Type, "1.0")),
+     ?assertMatch({error, _}, typerefl:from_string(Type, "1_000")),
+     ?assertMatch({error, _}, typerefl:from_string(Type, "16#ff"))
+   end || Type <- [ integer(), range(1, 1000), pos_integer()
+                  , non_neg_integer(), byte(), char(), arity()
+                  ]],
+  %% Bounds are verified by the typecheck, not by the parser:
+  ?assertEqual({ok, 50}, typerefl:from_string(range(1, 10), "50")),
+  [begin
+     ?assertEqual({ok, infinity}, typerefl:from_string(Type, "infinity")),
+     ?assertEqual({ok, 5}, typerefl:from_string(Type, "5")),
+     ?assertMatch({error, _}, typerefl:from_string(Type, "0")),
+     ?assertMatch({error, _}, typerefl:from_string(Type, "abc"))
+   end || Type <- [ union(pos_integer(), infinity)
+                  , union(infinity, pos_integer())
+                  ]],
+  ok.
+
 from_strings_test() ->
   ?assertMatch( {ok, []}
               , typerefl:from_string(list(string()), "")),
