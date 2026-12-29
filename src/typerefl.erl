@@ -403,6 +403,7 @@ range(Min, Max) ->
                                false
                            end
                 , name => name("~p..~p", [Min, Max])
+                , from_string => fun to_integer/1
                 }}.
 
 %% @doc Reflection of `char()' type
